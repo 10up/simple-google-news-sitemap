@@ -3,8 +3,6 @@
 All notable changes to this project will be documented in this file, per [the Keep a Changelog standard](http://keepachangelog.com/), and will adhere to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased] - TBD
-### Changed
-- Bump WordPress "tested up to" version to 7.2.
 
 ## [1.1.1] - 2024-08-20
 **Note that this release bumps the WordPress minimum version from 5.7 to 6.4.**
