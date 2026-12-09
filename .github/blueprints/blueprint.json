@@ -2,7 +2,7 @@
   "$schema": "https://playground.wordpress.net/blueprint-schema.json",
   "landingPage": "/news-sitemap.xml",
   "preferredVersions": {
-    "php": "7.4",
+    "php": "8.2",
     "wp": "latest"
   },
   "features": {

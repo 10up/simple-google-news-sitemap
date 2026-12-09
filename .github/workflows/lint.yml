@@ -40,7 +40,7 @@ jobs:
     - name: Set PHP version
       uses: shivammathur/setup-php@9e72090525849c5e82e596468b86eb55e9cc5401 # v2.32.0
       with:
-        php-version: '7.4'
+        php-version: '8.2'
         coverage: none
         tools: composer:v2, cs2pr
 
@@ -52,7 +52,7 @@ jobs:
 
     - name: PHPCS check
       id: phpcs-sniffs
-      run: ./vendor/bin/phpcs . --runtime-set testVersion 7.4- --report-full --report-checkstyle=./.github/phpcs-report.xml
+      run: ./vendor/bin/phpcs . --runtime-set testVersion 8.2- --report-full --report-checkstyle=./.github/phpcs-report.xml
 
     - name: Show PHPCS results in PR
       if: ${{ always() }}
