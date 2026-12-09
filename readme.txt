@@ -1,7 +1,7 @@
 === Simple Google News Sitemap ===
 Contributors:      10up, jeffpaul, dkotter, akshitsethi, ritteshpatel, brentvr
 Tags:              sitemap, Google News
-Tested up to:      7.1
+Tested up to:      7.2
 Requires PHP:      8.2
 Stable tag:        1.1.1
 License:           GPLv2 or later
