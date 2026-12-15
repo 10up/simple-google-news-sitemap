@@ -11,7 +11,6 @@
  * Plugin URI:        https://github.com/10up/simple-google-news-sitemap
  * Description:       A simple Google News sitemap is generated on-the-fly for articles that were published in the last two days.
  * Version:           1.1.1
- * Requires at least: 6.8
  * Requires PHP:      8.2
  * Author:            10up
  * Author URI:        https://10up.com
