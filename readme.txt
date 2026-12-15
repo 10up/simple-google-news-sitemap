@@ -1,6 +1,7 @@
 === Simple Google News Sitemap ===
 Contributors:      10up, jeffpaul, dkotter, akshitsethi, ritteshpatel, brentvr
 Tags:              sitemap, Google News
+Requires at least: 7.0
 Tested up to:      7.2
 Requires PHP:      8.2
 Stable tag:        1.1.1
@@ -30,7 +31,7 @@ A simple Google News sitemap is generated on-the-fly for articles that were publ
 == Requirements ==
 
 - PHP 8.2+
-- [WordPress](http://wordpress.org/) 6.8+
+- [WordPress](http://wordpress.org/) 7.0+
 
 == Usage ==
 
