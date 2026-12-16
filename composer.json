@@ -17,11 +17,10 @@
   "minimum-stability": "dev",
   "prefer-stable": true,
   "require-dev": {
-    "phpunit/phpunit": ">=7.0 <9.0",
-    "yoast/phpunit-polyfills": "^1.0",
-    "antecedent/patchwork": "^2.1",
-    "10up/wp_mock": "^0.4.2",
-    "10up/phpcs-composer": "dev-trunk"
+    "phpunit/phpunit": "^9.6",
+    "yoast/phpunit-polyfills": "^4.0",
+    "10up/phpcs-composer": "dev-trunk",
+    "wp-phpunit/wp-phpunit": "^7.2"
   },
   "autoload": {
     "psr-4": {
@@ -30,10 +29,7 @@
   },
   "scripts": {
     "lint": "phpcs .",
-    "lint-fix": "phpcbf .",
-    "test": "phpunit",
-    "setup-tests:local": "bash bin/install-wp-tests.sh tgns_wp_test root password mysql latest true",
-    "setup-tests:ci": "bash bin/install-wp-tests.sh tgns_wp_test root root localhost latest true"
+    "lint-fix": "phpcbf ."
   },
   "config": {
     "allow-plugins": {
