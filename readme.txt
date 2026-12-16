@@ -74,18 +74,6 @@ Once done, go to the plugins page and activate the plugin.
 
 If using Windows, it is recommended to [use WSL2 as mentioned here](https://github.com/10up/wp-local-docker-v2#windows).
 
-= Unit Tests =
-
-All commands listed below should be run from the root of the plugin folder in your local environment, using 10updocker v2.
-
-`
-10updocker shell
-cd wp-content/plugins/simple-google-news-sitemap
-composer setup-tests:local
-`
-
-Once the above steps are completed, run `composer test` for running the unit tests.
-
 == Frequently Asked Questions ==
 
 = Where do I report security bugs found in this plugin? =
