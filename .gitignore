@@ -12,3 +12,10 @@
 
 # Hookdoc generated files
 /docs/
+
+# E2E testing
+/artifacts
+/release
+.wp-env.override.json
+.wp-env.test.override.json
+tests/.phpunit.result.cache

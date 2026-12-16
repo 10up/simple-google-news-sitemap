@@ -68,17 +68,27 @@ Once done, go to the plugins page and activate the plugin.
 
 If using Windows, it is recommended to [use WSL2 as mentioned here](https://github.com/10up/wp-local-docker-v2#windows).
 
-### Unit Tests
+### Testing
 
-All commands listed below should be run from the root of the plugin folder in your local environment, using 10updocker v2.
+The tests run in [wp-env](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/), which needs Docker. From the plugin folder, install the dependencies and start the test environment:
 
-```console
-10updocker shell
-cd wp-content/plugins/simple-google-news-sitemap
-composer setup-tests:local
+```bash
+composer install
+npm install
+npm run wp-env:test start
 ```
 
-Once the above steps are completed, run `composer test` for running the unit tests.
+Run the PHPUnit integration tests (single site and multisite):
+```bash
+npm run test:php
+npm run test:php:multisite
+```
+
+Run the Playwright end-to-end tests:
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
 
 ## Frequently Asked Questions
 

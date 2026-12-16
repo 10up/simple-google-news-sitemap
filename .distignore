@@ -2,8 +2,12 @@
 /.git
 /.github
 /.wordpress-org
-/bin
+/artifacts
+/docs
+/node_modules
+/release
 /tests
+/vendor
 
 # Files
 .*
@@ -13,10 +17,11 @@ composer.json
 composer.lock
 CONTRIBUTING.md
 CREDITS.md
+eslint.config.mjs
 hookdoc-conf.json
 LICENSE.md
 package.json
 package-lock.json
 phpcs.xml
-phpunit.xml
+phpunit.xml.dist
 README.md
