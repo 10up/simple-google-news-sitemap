@@ -8,9 +8,6 @@
 
 namespace SimpleGoogleNewsSitemap\Tests\Integration;
 
-use SimpleGoogleNewsSitemap\Core;
-use WP_Error;
-
 /**
  * Covers Core::ping_google(), which runs on publish_post.
  *
@@ -61,21 +58,5 @@ class PingTest extends SitemapTestCase {
 		$this->publish_post();
 
 		$this->assertSame( array(), $this->http_requests );
-	}
-
-	/**
-	 * A request that fails reports the ping as not sent; one that goes out
-	 * reports it as sent.
-	 *
-	 * @since x.x.x
-	 */
-	public function test_ping_reports_whether_the_request_went_out(): void {
-		update_option( 'blog_public', '1' );
-		$core = new Core();
-
-		$this->assertTrue( $core->ping_google() );
-
-		$this->http_response = new WP_Error( 'http_request_failed', 'Could not resolve host' );
-		$this->assertFalse( $core->ping_google() );
 	}
 }

@@ -76,15 +76,16 @@ class SitemapBuildTest extends SitemapTestCase {
 	}
 
 	/**
-	 * Only posts published in the last two days are listed.
+	 * Only posts published in the last two days are listed: a post an hour
+	 * inside the window is, a post an hour outside it isn't.
 	 *
 	 * @since x.x.x
 	 */
 	public function test_lists_only_posts_from_the_last_two_days(): void {
-		$recent = $this->publish_post( gmdate( 'Y-m-d H:i:s', strtotime( '-1 day' ) ) );
-		$this->publish_post( gmdate( 'Y-m-d H:i:s', strtotime( '-3 days' ) ) );
+		$inside = $this->publish_post( gmdate( 'Y-m-d H:i:s', strtotime( '-2 days +1 hour' ) ) );
+		$this->publish_post( gmdate( 'Y-m-d H:i:s', strtotime( '-2 days -1 hour' ) ) );
 
-		$this->assertSame( array( $recent ), wp_list_pluck( $this->build(), 'ID' ) );
+		$this->assertSame( array( $inside ), wp_list_pluck( $this->build(), 'ID' ) );
 	}
 
 	/**
@@ -98,5 +99,90 @@ class SitemapBuildTest extends SitemapTestCase {
 		self::factory()->post->create( array( 'post_status' => 'private' ) );
 
 		$this->assertSame( array( $published ), wp_list_pluck( $this->build(), 'ID' ) );
+	}
+
+	/**
+	 * Redirect rules from Safe Redirect Manager are left out, although their
+	 * post type is viewable.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_skips_redirect_rules(): void {
+		// The arguments Safe Redirect Manager registers the post type with.
+		register_post_type(
+			'redirect_rule',
+			array(
+				'public'             => false,
+				'publicly_queryable' => true,
+				'query_var'          => false,
+				'rewrite'            => false,
+			)
+		);
+		$post = $this->publish_post();
+		$this->publish_post( '', array( 'post_type' => 'redirect_rule' ) );
+
+		$this->assertSame( array( $post ), wp_list_pluck( $this->build(), 'ID' ) );
+	}
+
+	/**
+	 * The simple_google_news_sitemap_post_types filter decides which post
+	 * types are listed.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_post_types_filter_decides_which_post_types_are_listed(): void {
+		$this->publish_post();
+		$hidden_type = $this->publish_post( '', array( 'post_type' => 'tsm_test_private' ) );
+		add_filter(
+			'simple_google_news_sitemap_post_types',
+			static function () {
+				return array( 'tsm_test_private' => 'tsm_test_private' );
+			}
+		);
+
+		$this->assertSame( array( $hidden_type ), wp_list_pluck( $this->build(), 'ID' ) );
+	}
+
+	/**
+	 * The simple_google_news_sitemap_post filter can change an item, and
+	 * returning an empty value leaves the item out.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_post_filter_can_change_or_drop_an_item(): void {
+		$kept    = $this->publish_post();
+		$dropped = $this->publish_post();
+		add_filter(
+			'simple_google_news_sitemap_post',
+			static function ( $item ) use ( $dropped ) {
+				if ( $dropped === $item['ID'] ) {
+					return array();
+				}
+
+				$item['title'] = 'Changed title';
+
+				return $item;
+			}
+		);
+
+		$data = $this->build();
+
+		$this->assertSame( array( $kept ), wp_list_pluck( $data, 'ID' ) );
+		$this->assertSame( 'Changed title', $data[0]['title'] );
+	}
+
+	/**
+	 * Posts are read 500 at a time; a site with more recent posts than that
+	 * still lists every one of them once, newest first.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_lists_every_post_once_newest_first_past_500_posts(): void {
+		$expected = array();
+		for ( $minutes = 0; $minutes < 501; $minutes++ ) {
+			$expected[] = $this->publish_post( gmdate( 'Y-m-d H:i:s', strtotime( "-{$minutes} minutes" ) ) );
+		}
+
+		$this->assertSame( $expected, wp_list_pluck( $this->build(), 'ID' ) );
 	}
 }
