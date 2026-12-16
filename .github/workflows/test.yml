@@ -122,7 +122,10 @@ jobs:
         run: |
           cat > .wp-env.test.override.json <<'JSON'
           {
-            "plugins": [ "./release/simple-google-news-sitemap" ],
+            "plugins": [
+              "./release/simple-google-news-sitemap",
+              "./tests/e2e-plugins/simple-google-news-sitemap-e2e-helpers"
+            ],
             "mappings": {
               "/wp-content/plugins/simple-google-news-sitemap": "./release/simple-google-news-sitemap"
             }

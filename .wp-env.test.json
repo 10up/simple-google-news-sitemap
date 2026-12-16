@@ -3,7 +3,10 @@
 	"testsEnvironment": false,
 	"port": 8889,
 	"core": null,
-	"plugins": [ "." ],
+	"plugins": [
+		".",
+		"./tests/e2e-plugins/simple-google-news-sitemap-e2e-helpers"
+	],
 	"config": {
 		"FS_METHOD": "direct",
 		"WP_DEBUG": true
