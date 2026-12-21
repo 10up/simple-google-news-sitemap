@@ -1,74 +1,41 @@
 <?php
 /**
- * Simple Google News Sitemap test bootstrap
+ * Bootstraps the PHPUnit integration tests.
  *
  * @package simple-google-news-sitemap
  */
 
-namespace SimpleGoogleNewsSitemap;
+define( 'TESTS_REPO_ROOT_DIR', dirname( __DIR__ ) );
 
-set_time_limit( 0 );
-
-$_tests_dir = getenv( 'WP_TESTS_DIR' );
-if ( ! $_tests_dir ) {
-	$_tests_dir = '/tmp/wordpress-tests-lib';
+// Composer autoload also loads the PHPUnit Polyfills the WP test library requires.
+if ( file_exists( TESTS_REPO_ROOT_DIR . '/vendor/autoload.php' ) ) {
+	require_once TESTS_REPO_ROOT_DIR . '/vendor/autoload.php';
 }
 
-require_once $_tests_dir . '/includes/functions.php';
-
-$_SERVER['REMOTE_ADDR'] = '127.0.0.1';
-
-/**
- * Bootstrap plugin
- */
-function load_plugin() {
-	global $wp_version;
-
-	require_once __DIR__ . '/../simple-google-news-sitemap.php';
-
-	add_action( 'init', __NAMESPACE__ . '\register_post_types' );
-
-	echo 'WordPress version ' . $wp_version . "\n"; // phpcs:ignore
+// Find the WordPress test library. wp-env sets WP_TESTS_DIR; wp-phpunit sets WP_PHPUNIT__DIR.
+if ( false !== getenv( 'WP_TESTS_DIR' ) ) {
+	$_test_root = getenv( 'WP_TESTS_DIR' );
+} elseif ( false !== getenv( 'WP_DEVELOP_DIR' ) ) {
+	$_test_root = getenv( 'WP_DEVELOP_DIR' ) . '/tests/phpunit';
+} elseif ( false !== getenv( 'WP_PHPUNIT__DIR' ) ) {
+	$_test_root = getenv( 'WP_PHPUNIT__DIR' );
+} else {
+	$_test_root = '/tmp/wordpress-tests-lib';
 }
 
-tests_add_filter( 'muplugins_loaded', __NAMESPACE__ . '\load_plugin' );
+// Gives access to tests_add_filter().
+require_once $_test_root . '/includes/functions.php';
 
-/**
- * Completely skip looking up translations
- *
- * @return array
- */
-function skip_translations_api() {
-	return [
-		'translations' => [],
-	];
-}
+// Load the plugin as a must-use plugin so it is active for every test.
+tests_add_filter(
+	'muplugins_loaded',
+	static function (): void {
+		require TESTS_REPO_ROOT_DIR . '/simple-google-news-sitemap.php';
+	}
+);
 
-tests_add_filter( 'translations_api', __NAMESPACE__ . '\skip_translations_api' );
+// Start up the WP testing environment.
+require $_test_root . '/includes/bootstrap.php';
 
-/**
- * Register post types for testing
- *
- * @since 1.2
- */
-function register_post_types() {
-	$args = array(
-		'public'     => true,
-		'taxonomies' => array( 'post_tag', 'category' ),
-	);
-
-	register_post_type( 'tsm_test', $args );
-
-	$args = array(
-		'taxonomies' => array( 'post_tag', 'category' ),
-		'public'     => false,
-	);
-
-	register_post_type( 'tsm_test_private', $args );
-}
-
-require_once dirname( __DIR__ ) . '/vendor/antecedent/patchwork/Patchwork.php';
-require_once $_tests_dir . '/includes/bootstrap.php';
-
-\WP_Mock::setUsePatchwork( true );
-\WP_Mock::bootstrap();
+// Shared base class; its name doesn't end in Test.php, so PHPUnit doesn't run it as a test.
+require_once __DIR__ . '/Integration/SitemapTestCase.php';
