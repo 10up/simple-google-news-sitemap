@@ -19,21 +19,28 @@ class Sitemap {
 	/**
 	 * News items to be included in the sitemap.
 	 *
-	 * @var array
+	 * @var array<int, array<string, mixed>>
 	 */
 	private $data = array();
 
 	/**
-	 * Range of news items to include in the sitemap e.g. 2 days.
+	 * Number of days of news items to include in the sitemap.
 	 *
 	 * @var int
 	 */
-	private $range = 2;
+	private $range_in_days = 2;
+
+	/**
+	 * Oldest post date to include in the sitemap.
+	 *
+	 * @var string
+	 */
+	private $range;
 
 	/**
 	 * Support post types.
 	 *
-	 * @var array
+	 * @var string[]
 	 */
 	private $post_types = array();
 
@@ -48,14 +55,14 @@ class Sitemap {
 	 * Create a new empty sitemap.
 	 */
 	public function __construct() {
-		$this->range      = date( 'Y-m-d H:i:s', strtotime( '-' . (int) $this->range . ' day' ) ); // phpcs:ignore WordPress.DateTime.RestrictedFunctions.date_date -- Uses the same timezone as strtotime().
+		$this->range      = date( 'Y-m-d H:i:s', strtotime( '-' . $this->range_in_days . ' day' ) ); // phpcs:ignore WordPress.DateTime.RestrictedFunctions.date_date -- Uses the same timezone as strtotime().
 		$this->post_types = $this->supported_post_types();
 	}
 
 	/**
 	 * Retrieve supported post types.
 	 *
-	 * @return array
+	 * @return string[]
 	 */
 	public function supported_post_types(): array {
 		$post_types = array_filter( get_post_types(), 'is_post_type_viewable' );
@@ -152,7 +159,7 @@ class Sitemap {
 	/**
 	 * Get sitemap data.
 	 *
-	 * @return array
+	 * @return array<int, array<string, mixed>>
 	 */
 	public function get_data(): array {
 		return $this->data;
@@ -161,7 +168,7 @@ class Sitemap {
 	/**
 	 * Get post types.
 	 *
-	 * @return array
+	 * @return string[]
 	 */
 	public function get_post_types(): array {
 		return $this->post_types;

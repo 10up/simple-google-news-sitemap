@@ -33,7 +33,7 @@ class CacheUtils {
 	/**
 	 * Stores sitemap data for faster retrieval.
 	 *
-	 * @param array $data Sitemap data to be stored.
+	 * @param array<int, array<string, mixed>> $data Sitemap data to be stored.
 	 *
 	 * @return boolean True if the value was set, false otherwise.
 	 */
@@ -44,7 +44,7 @@ class CacheUtils {
 	/**
 	 * Retrieves sitemap data from cache.
 	 *
-	 * @return array
+	 * @return array<int, array<string, mixed>>
 	 */
 	public static function get_cache() {
 		$data = get_transient( self::$cache_key );
