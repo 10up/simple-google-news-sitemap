@@ -7,6 +7,10 @@
 
 use SimpleGoogleNewsSitemap\CacheUtils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $simple_google_news_sitemap_links = CacheUtils::get_cache();
 
 /**
