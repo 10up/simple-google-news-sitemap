@@ -2,8 +2,6 @@
 Contributors:      10up, jeffpaul, dkotter, akshitsethi, ritteshpatel, brentvr
 Tags:              sitemap, Google News
 Requires at least: 7.0
-Tested up to:      7.2
-Requires PHP:      8.2
 Stable tag:        1.1.1
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -27,11 +25,6 @@ A simple Google News sitemap is generated on-the-fly for articles that were publ
 - Utilise the `simple_google_news_sitemap_start` and `simple_google_news_sitemap_end` hooks to add data to the beginning and end of the sitemap, respectively.
 
 - Once the sitemap is generated, add it to the Google Search Console.
-
-== Requirements ==
-
-- PHP 8.2+
-- [WordPress](http://wordpress.org/) 7.0+
 
 == Usage ==
 
