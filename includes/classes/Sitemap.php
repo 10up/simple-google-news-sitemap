@@ -21,7 +21,7 @@ class Sitemap {
 	 *
 	 * @var array
 	 */
-	private $data = [];
+	private $data = array();
 
 	/**
 	 * Range of news items to include in the sitemap e.g. 2 days.
@@ -35,7 +35,7 @@ class Sitemap {
 	 *
 	 * @var array
 	 */
-	private $post_types = [];
+	private $post_types = array();
 
 	/**
 	 * Items to process in each DB cycle.
@@ -60,10 +60,10 @@ class Sitemap {
 	public function supported_post_types(): array {
 		$post_types = array_filter( get_post_types(), 'is_post_type_viewable' );
 
-		$exclude_post_types = [
+		$exclude_post_types = array(
 			'attachment',
 			'redirect_rule',
-		];
+		);
 
 		foreach ( $exclude_post_types as $exclude_post_type ) {
 			unset( $post_types[ $exclude_post_type ] );
@@ -103,12 +103,12 @@ class Sitemap {
 				foreach ( $results as $result ) {
 					$permalink = get_permalink( $result['ID'] );
 
-					$item = [
+					$item = array(
 						'ID'       => (int) $result['ID'],
 						'url'      => $permalink,
 						'title'    => $result['post_title'],
 						'modified' => strtotime( $result['post_date'] ),
-					];
+					);
 
 					/**
 					 * Filter an individual item before it goes to the sitemap.

@@ -27,17 +27,17 @@ class Core {
 	 * Setup hooks.
 	 */
 	public function init() {
-		add_filter( 'template_include', [ $this, 'load_sitemap_template' ] );
-		add_filter( 'posts_pre_query', [ $this, 'disable_main_query_for_sitemap_xml' ], 10, 2 );
-		add_filter( 'robots_txt', [ $this, 'add_sitemap_robots_txt' ] );
+		add_filter( 'template_include', array( $this, 'load_sitemap_template' ) );
+		add_filter( 'posts_pre_query', array( $this, 'disable_main_query_for_sitemap_xml' ), 10, 2 );
+		add_filter( 'robots_txt', array( $this, 'add_sitemap_robots_txt' ) );
 
-		add_action( 'init', [ $this, 'create_rewrites' ] );
-		add_action( 'publish_post', [ $this, 'purge_sitemap_data_on_update' ], 1000, 3 );
-		add_action( 'transition_post_status', [ $this, 'purge_sitemap_data_on_status_change' ], 1000, 3 );
-		add_action( 'publish_post', [ $this, 'ping_google' ], 2000 );
-		add_action( 'delete_post', [ $this, 'purge_sitemap_data_on_delete' ], 1000, 2 );
+		add_action( 'init', array( $this, 'create_rewrites' ) );
+		add_action( 'publish_post', array( $this, 'purge_sitemap_data_on_update' ), 1000, 3 );
+		add_action( 'transition_post_status', array( $this, 'purge_sitemap_data_on_status_change' ), 1000, 3 );
+		add_action( 'publish_post', array( $this, 'ping_google' ), 2000 );
+		add_action( 'delete_post', array( $this, 'purge_sitemap_data_on_delete' ), 1000, 2 );
 
-		add_filter( 'plugin_action_links_simple-google-news-sitemap/simple-google-news-sitemap.php', [ __CLASS__, 'sitemap_link' ], 10, 1 );
+		add_filter( 'plugin_action_links_simple-google-news-sitemap/simple-google-news-sitemap.php', array( __CLASS__, 'sitemap_link' ), 10, 1 );
 	}
 
 	/**
@@ -64,7 +64,7 @@ class Core {
 		add_rewrite_tag( '%' . $this->sitemap_slug . '%', 'true' );
 		add_rewrite_rule( sprintf( '^%s.xml$', $this->sitemap_slug ), sprintf( 'index.php?%s=true', $this->sitemap_slug ), 'top' );
 
-		add_action( 'redirect_canonical', [ $this, 'disable_canonical_redirects_for_sitemap_xml' ], 10, 2 );
+		add_action( 'redirect_canonical', array( $this, 'disable_canonical_redirects_for_sitemap_xml' ), 10, 2 );
 	}
 
 	/**
@@ -89,7 +89,7 @@ class Core {
 	 */
 	public function disable_main_query_for_sitemap_xml( $posts, \WP_Query $query ) {
 		if ( $query->is_main_query() && ! empty( $query->query_vars[ $this->sitemap_slug ] ) ) {
-			$posts = [];
+			$posts = array();
 		}
 
 		return $posts;
@@ -175,14 +175,14 @@ class Core {
 		$range             = strtotime( $sitemap->get_range() );
 
 		// Post statuses we clear the cache on.
-		$post_statuses = [
+		$post_statuses = array(
 			'future',
 			'private',
 			'pending',
 			'draft',
 			'trash',
 			'auto-draft',
-		];
+		);
 
 		/**
 		 * Filter the post statuses we look for to determine if cache needs cleared.
@@ -239,7 +239,7 @@ class Core {
 		$url = site_url( sprintf( '/%s.xml', $this->sitemap_slug ) );
 
 		// Ping Google.
-		$ping = wp_remote_get( sprintf( 'https://www.google.com/ping?sitemap=%s', rawurlencode( esc_url_raw( $url ) ) ), [ 'blocking' => false ] );
+		$ping = wp_remote_get( sprintf( 'https://www.google.com/ping?sitemap=%s', rawurlencode( esc_url_raw( $url ) ) ), array( 'blocking' => false ) );
 
 		if ( ! is_array( $ping ) || is_wp_error( $ping ) ) {
 			return false;
