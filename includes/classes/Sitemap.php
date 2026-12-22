@@ -48,7 +48,7 @@ class Sitemap {
 	 * Create a new empty sitemap.
 	 */
 	public function __construct() {
-		$this->range      = date( 'Y-m-d H:i:s', strtotime( '-' . (int) $this->range . ' day' ) ); // phpcs:ignore
+		$this->range      = date( 'Y-m-d H:i:s', strtotime( '-' . (int) $this->range . ' day' ) ); // phpcs:ignore WordPress.DateTime.RestrictedFunctions.date_date -- Uses the same timezone as strtotime().
 		$this->post_types = $this->supported_post_types();
 	}
 
@@ -189,7 +189,7 @@ class Sitemap {
 			$wp_object_cache->cache          = array();
 
 			if ( method_exists( $wp_object_cache, '__remoteset' ) ) {
-				$wp_object_cache->__remoteset(); // important
+				$wp_object_cache->__remoteset(); // Important.
 			}
 		}
 

@@ -45,7 +45,7 @@ spl_autoload_register(
 		$file           = $base_dir . str_replace( '\\', '/', $relative_class ) . '.php';
 		// If the file exists, require it.
 		if ( file_exists( $file ) ) {
-			require $file;
+			require $file; // phpcs:ignore WordPressVIPMinimum.Files.IncludingFile.UsingVariable -- Autoloader; only files under includes/classes/.
 		}
 	}
 );
@@ -56,7 +56,7 @@ if ( file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
 }
 
 // Initialise plugin core.
-$plugin_core = new Core();
+$plugin_core = new Core(); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public global: site code needs this instance to unhook the plugin's callbacks.
 $plugin_core->init();
 
 /**
@@ -66,7 +66,7 @@ register_activation_hook(
 	__FILE__,
 	function () use ( $plugin_core ) {
 		$plugin_core->create_rewrites();
-		flush_rewrite_rules( false );
+		flush_rewrite_rules( false ); // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.flush_rewrite_rules_flush_rewrite_rules -- Only on activation.
 	}
 );
 
@@ -74,6 +74,6 @@ register_deactivation_hook(
 	__FILE__,
 	function () use ( $plugin_core ) {
 		$plugin_core->remove_rewrites();
-		flush_rewrite_rules( false );
+		flush_rewrite_rules( false ); // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.flush_rewrite_rules_flush_rewrite_rules -- Only on deactivation.
 	}
 );

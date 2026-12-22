@@ -29,7 +29,7 @@ class Core {
 	public function init() {
 		add_filter( 'template_include', array( $this, 'load_sitemap_template' ) );
 		add_filter( 'posts_pre_query', array( $this, 'disable_main_query_for_sitemap_xml' ), 10, 2 );
-		add_filter( 'robots_txt', array( $this, 'add_sitemap_robots_txt' ) );
+		add_filter( 'robots_txt', array( $this, 'add_sitemap_robots_txt' ) ); // phpcs:ignore WordPressVIPMinimum.Hooks.RestrictedHooks.robots_txt -- A reminder about VIP's robots.txt cache.
 
 		add_action( 'init', array( $this, 'create_rewrites' ) );
 		add_action( 'publish_post', array( $this, 'purge_sitemap_data_on_update' ), 1000, 3 );
@@ -239,6 +239,7 @@ class Core {
 		$url = site_url( sprintf( '/%s.xml', $this->sitemap_slug ) );
 
 		// Ping Google.
+		// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.wp_remote_get_wp_remote_get -- The suggested function only exists on WordPress VIP.
 		$ping = wp_remote_get( sprintf( 'https://www.google.com/ping?sitemap=%s', rawurlencode( esc_url_raw( $url ) ) ), array( 'blocking' => false ) );
 
 		if ( ! is_array( $ping ) || is_wp_error( $ping ) ) {
