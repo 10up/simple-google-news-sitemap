@@ -1,35 +1,47 @@
 name: Build Hook Docs
 
 on:
- push:
-   branches:
-    - trunk
+  push:
+    branches:
+      - trunk
 
-permissions:
-  contents: read
-  pages: write
+# Disable permissions for all available scopes by default.
+# Any needed permissions should be configured at the job level.
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
 
 jobs:
-  build:
+  release:
+    name: Publish Docs
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # Pushes the built docs to the gh-pages branch.
+    timeout-minutes: 20
 
     steps:
-    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      # The deploy step authenticates with its own github_token.
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-    - name: Use desired version of NodeJS
-      uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e # v4.3.0
-      with:
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
           node-version-file: '.nvmrc'
+          cache: npm
 
-    - name: Install dependencies and Generate docs
-      run: |
-        npm install
-        npm run build:docs
-      env:
-        CI: true
+      - name: Install npm dependencies
+        run: npm ci
 
-    - name: Deploy to GH Pages
-      uses: peaceiris/actions-gh-pages@4f9cc6602d3f66b9c108549d475ec49e8ef4d45e # v4.0.0
-      with:
-        github_token: ${{ secrets.GITHUB_TOKEN }}
-        publish_dir: './docs'
+      - name: Build docs
+        run: npm run build:docs
+
+      - name: Deploy docs update
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: './docs'
