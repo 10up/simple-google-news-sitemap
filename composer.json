@@ -7,33 +7,39 @@
     {
       "name": "10up",
       "email": "opensource@10up.com",
-	  "homepage": "https://10up.com",
-	  "role": "Developer"
+      "homepage": "https://10up.com",
+      "role": "Developer"
     }
   ],
   "require": {
     "php": ">=8.2"
   },
-  "minimum-stability": "dev",
-  "prefer-stable": true,
   "require-dev": {
+    "automattic/vipwpcs": "^3.1",
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
+    "phpcompatibility/phpcompatibility-wp": "^3.0.0-alpha3",
     "phpunit/phpunit": "^9.6",
-    "yoast/phpunit-polyfills": "^4.0",
-    "10up/phpcs-composer": "dev-trunk",
-    "wp-phpunit/wp-phpunit": "^7.2"
+    "wp-coding-standards/wpcs": "^3.4",
+    "wp-phpunit/wp-phpunit": "^7.2",
+    "yoast/phpunit-polyfills": "^4.0"
   },
   "autoload": {
     "psr-4": {
       "SimpleGoogleNewsSitemap\\": "includes/classes/"
     }
   },
-  "scripts": {
-    "lint": "phpcs .",
-    "lint-fix": "phpcbf ."
-  },
+  "minimum-stability": "dev",
+  "prefer-stable": true,
   "config": {
     "allow-plugins": {
       "dealerdirect/phpcodesniffer-composer-installer": true
+    },
+    "platform": {
+      "php": "8.2"
     }
+  },
+  "scripts": {
+    "format": "phpcbf --standard=phpcs.xml.dist",
+    "lint": "phpcs --standard=phpcs.xml.dist"
   }
 }
