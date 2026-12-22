@@ -2,8 +2,8 @@
 
 ![Simple Google News Sitemap](https://github.com/10up/simple-google-news-sitemap/blob/develop/.wordpress-org/banner-1544x500.png)
 
-[![Support Level](https://img.shields.io/badge/support-beta-blueviolet.svg)](#support-level) [![Release Version](https://img.shields.io/github/release/10up/simple-google-news-sitemap.svg)](https://github.com/10up/simple-google-news-sitemap/releases/latest) ![WordPress tested up to version](https://img.shields.io/badge/WordPress-v7.2%20tested-success.svg) [![License](https://img.shields.io/github/license/10up/simple-google-news-sitemap.svg)](https://github.com/10up/simple-google-news-sitemap/blob/develop/LICENSE.md) [![Dependency Review](https://github.com/10up/simple-google-news-sitemap/actions/workflows/dependency-review.yml/badge.svg)](https://github.com/10up/simple-google-news-sitemap/actions/workflows/dependency-review.yml) [![WordPress Playground Demo](https://img.shields.io/badge/Playground_Demo-8A2BE2?logo=wordpress&logoColor=FFFFFF&labelColor=3858E9&color=3858E9)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/10up/simple-google-news-sitemap/develop/.github/blueprints/blueprint.json)
-[![Linting](https://github.com/10up/simple-google-news-sitemap/actions/workflows/lint.yml/badge.svg)](https://github.com/10up/simple-google-news-sitemap/actions/workflows/lint.yml) [![Test](https://github.com/10up/simple-google-news-sitemap/actions/workflows/test.yml/badge.svg)](https://github.com/10up/simple-google-news-sitemap/actions/workflows/test.yml) [![CodeQL scanning](https://github.com/10up/simple-google-news-sitemap/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/10up/simple-google-news-sitemap/actions/workflows/codeql-analysis.yml)
+[![Support Level](https://img.shields.io/badge/support-beta-blueviolet.svg)](#support-level) [![Release Version](https://img.shields.io/github/release/10up/simple-google-news-sitemap.svg)](https://github.com/10up/simple-google-news-sitemap/releases/latest) ![WordPress tested up to version](https://img.shields.io/badge/WordPress-v7.2%20tested-success.svg) [![License](https://img.shields.io/github/license/10up/simple-google-news-sitemap.svg)](https://github.com/10up/simple-google-news-sitemap/blob/develop/LICENSE.md) [![Dependency Review](https://github.com/10up/simple-google-news-sitemap/actions/workflows/dependency-review.yml/badge.svg)](https://github.com/10up/simple-google-news-sitemap/actions/workflows/dependency-review.yml) [![WordPress Playground Demo](https://img.shields.io/badge/Playground_Demo-8A2BE2?logo=wordpress&logoColor=FFFFFF&labelColor=3858E9&color=3858E9)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/10up/simple-google-news-sitemap/develop/.wordpress-org/blueprints/blueprint.json)
+[![Test](https://github.com/10up/simple-google-news-sitemap/actions/workflows/test.yml/badge.svg)](https://github.com/10up/simple-google-news-sitemap/actions/workflows/test.yml) [![CodeQL scanning](https://github.com/10up/simple-google-news-sitemap/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/10up/simple-google-news-sitemap/actions/workflows/github-code-scanning/codeql)
 
 > A simple Google News sitemap is generated on-the-fly for articles that were published in the last two days. Output is saved in cache or as a transient for fast reading and displaying on the front end.
 
@@ -53,20 +53,23 @@ If `<YOUR_BLOG_URL>/news-sitemap.xml` results in a 404, try saving permalinks an
 
 ### Local Requirements
 
-- [WP Local Docker](https://github.com/10up/wp-local-docker-v2)
+- [Docker](https://www.docker.com/)
+- [Node.js](https://nodejs.org/) 26 or later
 - [Composer](https://getcomposer.org)
 
-Initialise a `wp-local-docker` instance and inside the `wp-content/plugins` folder, run the following steps:
+Clone the repository, install the dependencies and start a local WordPress site with [wp-env](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/):
 
 ```console
-git clone git@gitlab.10up.com:10up-internal/simple-google-news-sitemap.git
+git clone https://github.com/10up/simple-google-news-sitemap.git
 cd simple-google-news-sitemap
 composer install
+npm install
+npm run wp-env start
 ```
 
-Once done, go to the plugins page and activate the plugin.
+The site runs at `http://localhost:8888` with the plugin active. Log in at `/wp-admin/` with the username `admin` and the password `password`.
 
-If using Windows, it is recommended to [use WSL2 as mentioned here](https://github.com/10up/wp-local-docker-v2#windows).
+If using Windows, it is recommended to [use WSL2](https://docs.docker.com/desktop/features/wsl/).
 
 ### Testing
 

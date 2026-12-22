@@ -25,19 +25,21 @@ class Core {
 
 	/**
 	 * Setup hooks.
+	 *
+	 * @return void
 	 */
 	public function init() {
-		add_filter( 'template_include', [ $this, 'load_sitemap_template' ] );
-		add_filter( 'posts_pre_query', [ $this, 'disable_main_query_for_sitemap_xml' ], 10, 2 );
-		add_filter( 'robots_txt', [ $this, 'add_sitemap_robots_txt' ] );
+		add_filter( 'template_include', array( $this, 'load_sitemap_template' ) );
+		add_filter( 'posts_pre_query', array( $this, 'disable_main_query_for_sitemap_xml' ), 10, 2 );
+		add_filter( 'robots_txt', array( $this, 'add_sitemap_robots_txt' ) ); // phpcs:ignore WordPressVIPMinimum.Hooks.RestrictedHooks.robots_txt -- A reminder about VIP's robots.txt cache.
 
-		add_action( 'init', [ $this, 'create_rewrites' ] );
-		add_action( 'publish_post', [ $this, 'purge_sitemap_data_on_update' ], 1000, 3 );
-		add_action( 'transition_post_status', [ $this, 'purge_sitemap_data_on_status_change' ], 1000, 3 );
-		add_action( 'publish_post', [ $this, 'ping_google' ], 2000 );
-		add_action( 'delete_post', [ $this, 'purge_sitemap_data_on_delete' ], 1000, 2 );
+		add_action( 'init', array( $this, 'create_rewrites' ) );
+		add_action( 'publish_post', array( $this, 'purge_sitemap_data_on_update' ), 1000, 3 );
+		add_action( 'transition_post_status', array( $this, 'purge_sitemap_data_on_status_change' ), 1000, 3 );
+		add_action( 'publish_post', array( $this, 'ping_google' ), 2000 );
+		add_action( 'delete_post', array( $this, 'purge_sitemap_data_on_delete' ), 1000, 2 );
 
-		add_filter( 'plugin_action_links_simple-google-news-sitemap/simple-google-news-sitemap.php', [ __CLASS__, 'sitemap_link' ], 10, 1 );
+		add_filter( 'plugin_action_links_simple-google-news-sitemap/simple-google-news-sitemap.php', array( __CLASS__, 'sitemap_link' ), 10, 1 );
 	}
 
 	/**
@@ -64,7 +66,7 @@ class Core {
 		add_rewrite_tag( '%' . $this->sitemap_slug . '%', 'true' );
 		add_rewrite_rule( sprintf( '^%s.xml$', $this->sitemap_slug ), sprintf( 'index.php?%s=true', $this->sitemap_slug ), 'top' );
 
-		add_action( 'redirect_canonical', [ $this, 'disable_canonical_redirects_for_sitemap_xml' ], 10, 2 );
+		add_filter( 'redirect_canonical', array( $this, 'disable_canonical_redirects_for_sitemap_xml' ), 10, 2 );
 	}
 
 	/**
@@ -73,7 +75,7 @@ class Core {
 	 * @return void
 	 */
 	public function remove_rewrites() {
-		remove_rewrite_tag( '%' . $this->sitemap_slug . '%', 'true' );
+		remove_rewrite_tag( '%' . $this->sitemap_slug . '%' );
 
 		global $wp_rewrite;
 		unset( $wp_rewrite->extra_rules_top[ sprintf( '^%s.xml$', $this->sitemap_slug ) ] );
@@ -82,14 +84,14 @@ class Core {
 	/**
 	 * Disable Main Query when rendering sitemaps.
 	 *
-	 * @param array|null $posts array of post data or null.
-	 * @param \WP_Query  $query The WP_Query instance.
+	 * @param array<int, \WP_Post|int>|null $posts array of post data or null.
+	 * @param \WP_Query                     $query The WP_Query instance.
 	 *
-	 * @return array|null
+	 * @return array<int, \WP_Post|int>|null
 	 */
 	public function disable_main_query_for_sitemap_xml( $posts, \WP_Query $query ) {
 		if ( $query->is_main_query() && ! empty( $query->query_vars[ $this->sitemap_slug ] ) ) {
-			$posts = [];
+			$posts = array();
 		}
 
 		return $posts;
@@ -135,22 +137,20 @@ class Core {
 	 * @param \WP_Post $post        Post object.
 	 * @param string   $old_status  Old post status.
 	 *
-	 * @return boolean
+	 * @return void
 	 */
-	public function purge_sitemap_data_on_update( int $post_id, \WP_Post $post, string $old_status ): bool {
+	public function purge_sitemap_data_on_update( int $post_id, \WP_Post $post, string $old_status ): void {
 		$sitemap = new Sitemap();
 
 		// Don't purge cache for non-supported post types.
 		if ( ! in_array( $post->post_type, $sitemap->get_post_types(), true ) ) {
-			return false;
+			return;
 		}
 
 		// Purge cache on updates.
 		if ( 'publish' === $old_status && $old_status === $post->post_status ) {
-			return CacheUtils::delete_cache();
+			CacheUtils::delete_cache();
 		}
-
-		return false;
 	}
 
 	/**
@@ -160,14 +160,14 @@ class Core {
 	 * @param string   $old_status  Old post status.
 	 * @param \WP_Post $post        Post object.
 	 *
-	 * @return boolean
+	 * @return void
 	 */
-	public function purge_sitemap_data_on_status_change( string $new_status, string $old_status, \WP_Post $post ): bool {
+	public function purge_sitemap_data_on_status_change( string $new_status, string $old_status, \WP_Post $post ): void {
 		$sitemap = new Sitemap();
 
 		// Don't purge cache for non-supported post types.
 		if ( ! in_array( $post->post_type, $sitemap->get_post_types(), true ) ) {
-			return false;
+			return;
 		}
 
 		// Post date & range converted to timestamp.
@@ -175,14 +175,14 @@ class Core {
 		$range             = strtotime( $sitemap->get_range() );
 
 		// Post statuses we clear the cache on.
-		$post_statuses = [
+		$post_statuses = array(
 			'future',
 			'private',
 			'pending',
 			'draft',
 			'trash',
 			'auto-draft',
-		];
+		);
 
 		/**
 		 * Filter the post statuses we look for to determine if cache needs cleared.
@@ -205,19 +205,17 @@ class Core {
 			( in_array( $old_status, $post_statuses, true ) && 'publish' === $new_status )
 		) {
 			if ( $post_publish_date > $range ) {
-				return CacheUtils::delete_cache();
+				CacheUtils::delete_cache();
 			}
 		}
-
-		return false;
 	}
 
 	/**
 	 * Ping Google News after a news post is published.
 	 *
-	 * @return boolean
+	 * @return void
 	 */
-	public function ping_google(): bool {
+	public function ping_google(): void {
 		/**
 		 * Decide whether to ping Google when the sitemap changes.
 		 *
@@ -228,28 +226,19 @@ class Core {
 		 * @returns {boolean} Should we ping Google?
 		 */
 		if ( false === apply_filters( 'simple_google_news_sitemap_ping', true ) ) {
-			return false;
+			return;
 		}
 
 		if ( '0' === get_option( 'blog_public' ) ) {
-			return false;
+			return;
 		}
 
 		// Sitemap URL.
 		$url = site_url( sprintf( '/%s.xml', $this->sitemap_slug ) );
 
 		// Ping Google.
-		$ping = wp_remote_get( sprintf( 'https://www.google.com/ping?sitemap=%s', rawurlencode( esc_url_raw( $url ) ) ), [ 'blocking' => false ] );
-
-		if ( ! is_array( $ping ) || is_wp_error( $ping ) ) {
-			return false;
-		}
-
-		// Assume a successful ping.
-		// Returning "true" when the "wp_remote_get()" method doesn't return a "WP_Error" object for non-blocking requests.
-		// When a "WP_Error" object is not returned, there is no way to determine if the request was successful or not.
-		// Provided that the URL is correct and reachable, it should be OK to return "true" in that case.
-		return true;
+		// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.wp_remote_get_wp_remote_get -- The suggested function only exists on WordPress VIP.
+		wp_remote_get( sprintf( 'https://www.google.com/ping?sitemap=%s', rawurlencode( esc_url_raw( $url ) ) ), array( 'blocking' => false ) );
 	}
 
 	/**
@@ -261,14 +250,14 @@ class Core {
 	 * @param int      $post_id     Post ID.
 	 * @param \WP_Post $post        Post object.
 	 *
-	 * @return boolean
+	 * @return void
 	 */
-	public function purge_sitemap_data_on_delete( int $post_id, \WP_Post $post ): bool {
+	public function purge_sitemap_data_on_delete( int $post_id, \WP_Post $post ): void {
 		$sitemap = new Sitemap();
 
 		// Don't purge cache for non-supported post types.
 		if ( ! in_array( $post->post_type, $sitemap->get_post_types(), true ) ) {
-			return false;
+			return;
 		}
 
 		// Post date & range converted to timestamp.
@@ -277,11 +266,8 @@ class Core {
 
 		// If the publish date is within range from current time, we purge the cache.
 		if ( $post_publish_date > $range ) {
-			return CacheUtils::delete_cache();
+			CacheUtils::delete_cache();
 		}
-
-		// For rest, we do nothing.
-		return false;
 	}
 
 	/**

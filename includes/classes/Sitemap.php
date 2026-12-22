@@ -19,23 +19,30 @@ class Sitemap {
 	/**
 	 * News items to be included in the sitemap.
 	 *
-	 * @var array
+	 * @var array<int, array<string, mixed>>
 	 */
-	private $data = [];
+	private $data = array();
 
 	/**
-	 * Range of news items to include in the sitemap e.g. 2 days.
+	 * Number of days of news items to include in the sitemap.
 	 *
 	 * @var int
 	 */
-	private $range = 2;
+	private $range_in_days = 2;
+
+	/**
+	 * Oldest post date to include in the sitemap.
+	 *
+	 * @var string
+	 */
+	private $range;
 
 	/**
 	 * Support post types.
 	 *
-	 * @var array
+	 * @var string[]
 	 */
-	private $post_types = [];
+	private $post_types = array();
 
 	/**
 	 * Items to process in each DB cycle.
@@ -48,22 +55,22 @@ class Sitemap {
 	 * Create a new empty sitemap.
 	 */
 	public function __construct() {
-		$this->range      = date( 'Y-m-d H:i:s', strtotime( '-' . (int) $this->range . ' day' ) ); // phpcs:ignore
+		$this->range      = date( 'Y-m-d H:i:s', strtotime( '-' . $this->range_in_days . ' day' ) ); // phpcs:ignore WordPress.DateTime.RestrictedFunctions.date_date -- Uses the same timezone as strtotime().
 		$this->post_types = $this->supported_post_types();
 	}
 
 	/**
 	 * Retrieve supported post types.
 	 *
-	 * @return array
+	 * @return string[]
 	 */
 	public function supported_post_types(): array {
 		$post_types = array_filter( get_post_types(), 'is_post_type_viewable' );
 
-		$exclude_post_types = [
+		$exclude_post_types = array(
 			'attachment',
 			'redirect_rule',
-		];
+		);
 
 		foreach ( $exclude_post_types as $exclude_post_type ) {
 			unset( $post_types[ $exclude_post_type ] );
@@ -103,12 +110,12 @@ class Sitemap {
 				foreach ( $results as $result ) {
 					$permalink = get_permalink( $result['ID'] );
 
-					$item = [
+					$item = array(
 						'ID'       => (int) $result['ID'],
 						'url'      => $permalink,
 						'title'    => $result['post_title'],
 						'modified' => strtotime( $result['post_date'] ),
-					];
+					);
 
 					/**
 					 * Filter an individual item before it goes to the sitemap.
@@ -152,7 +159,7 @@ class Sitemap {
 	/**
 	 * Get sitemap data.
 	 *
-	 * @return array
+	 * @return array<int, array<string, mixed>>
 	 */
 	public function get_data(): array {
 		return $this->data;
@@ -161,7 +168,7 @@ class Sitemap {
 	/**
 	 * Get post types.
 	 *
-	 * @return array
+	 * @return string[]
 	 */
 	public function get_post_types(): array {
 		return $this->post_types;
@@ -189,7 +196,7 @@ class Sitemap {
 			$wp_object_cache->cache          = array();
 
 			if ( method_exists( $wp_object_cache, '__remoteset' ) ) {
-				$wp_object_cache->__remoteset(); // important
+				$wp_object_cache->__remoteset(); // Important.
 			}
 		}
 
