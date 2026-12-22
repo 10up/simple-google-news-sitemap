@@ -3,11 +3,9 @@
 /.github
 /.wordpress-org
 /artifacts
-/docs
 /node_modules
 /release
 /tests
-/vendor
 
 # Files
 .*
@@ -18,10 +16,17 @@ composer.lock
 CONTRIBUTING.md
 CREDITS.md
 eslint.config.mjs
-hookdoc-conf.json
 LICENSE.md
-package.json
 package-lock.json
-phpcs.xml
+package.json
+phpcs.xml.dist
+phpstan.neon.dist
 phpunit.xml.dist
 README.md
+
+# Plugin-specific: Composer's vendor/ holds only dev tools (no runtime dependencies).
+/vendor
+
+# Plugin-specific: hook docs config and output.
+/docs
+hookdoc-conf.json

@@ -1,21 +1,23 @@
-# MacOS attributes file
-.DS_Store
-
-# Composer packages
+# Dependencies
+/node_modules/
 /vendor/
 
-# Cache files
-*.cache
-
-# npm packages
-/node_modules/
-
-# Hookdoc generated files
+# Built hook docs
 /docs/
 
-# E2E testing
-/artifacts
-/release
+# Release packages
+/release/
+/simple-google-news-sitemap.zip
+
+# Test output
+/artifacts/
+/tests/_output/*
+!/tests/_output/.gitkeep
+.phpunit.result.cache
+
+# Local overrides
 .wp-env.override.json
 .wp-env.test.override.json
-tests/.phpunit.result.cache
+
+# OS files
+.DS_Store
